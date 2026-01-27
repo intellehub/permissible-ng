@@ -22,19 +22,19 @@ class RoleAccessGuard
 
         $user = auth()->user();
         if (!$user) {
-            return $this->handleUnauthorized($request);
+            return $this->handleUnauthorized($request, $roles);
         }
 
         if (!collect($roles)->every(fn($r) => $user->hasRole($r))) {
-            return $this->handleUnauthorized($request);
+            return $this->handleUnauthorized($request, $roles);
         }
 
         return $next($request);
     }
 
-    private function handleUnauthorized($request) {
+    private function handleUnauthorized($request, $roles) {
         return $request->expectsJson()
-            ? response()->json(['message' => 'Unauthorized'], 403)
-            : back()->withInput()->withMessage('You are not authorized to access the specified route.');
+            ? response()->json(['message' => 'Unauthorized. Route: ' . $request->route()->getName() . ' Role: ' . implode('|', $roles)], 403)
+            : back()->withInput()->withMessage('You are not authorized to access the specified route. Route: ' . $request->route()->getName() . ' Role: ' . implode('|', $roles));
     }
 }

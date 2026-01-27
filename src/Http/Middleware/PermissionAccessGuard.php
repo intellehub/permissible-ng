@@ -23,19 +23,19 @@ class PermissionAccessGuard
         // More efficient permission checking
         $user = auth()->user();
         if (!$user) {
-            return $this->handleUnauthorized($request);
+            return $this->handleUnauthorized($request, $permissions);
         }
 
         if (!collect($permissions)->every(fn($perm) => $user->hasPermission($perm))) {
-            return $this->handleUnauthorized($request);
+            return $this->handleUnauthorized($request, $permissions);
         }
 
         return $next($request);
     }
 
-    private function handleUnauthorized($request) {
+    private function handleUnauthorized($request, $permissions) {
         return $request->expectsJson()
-            ? response()->json(['message' => 'Unauthorized'], 403)
-            : back()->withInput()->withMessage('You are not authorized to access the specified feature.');
+            ? response()->json(['message' => 'Unauthorized. Route: ' . $request->route()->getName() . ' Permission: ' . implode('|', $permissions)], 403)
+            : back()->withInput()->withMessage('You are not authorized to access the specified feature. Route: ' . $request->route()->getName() . ' Permission: ' . implode('|', $permissions));
     }
 }
