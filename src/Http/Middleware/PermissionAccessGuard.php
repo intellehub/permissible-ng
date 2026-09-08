@@ -26,6 +26,7 @@ class PermissionAccessGuard
             return $this->handleUnauthorized($request, $permissions);
         }
 
+        // A route declaring multiple permissions requires the user to hold every one of them.
         if (!collect($permissions)->every(fn($perm) => $user->hasPermission($perm))) {
             return $this->handleUnauthorized($request, $permissions);
         }
@@ -35,7 +36,7 @@ class PermissionAccessGuard
 
     private function handleUnauthorized($request, $permissions) {
         return $request->expectsJson()
-            ? response()->json(['message' => 'Unauthorized. Route: ' . $request->route()->getName() . ' Permission: ' . implode('|', $permissions)], 403)
-            : back()->withInput()->withMessage('You are not authorized to access the specified feature. Route: ' . $request->route()->getName() . ' Permission: ' . implode('|', $permissions));
+            ? response()->json(['message' => 'Unauthorized. Route: ' . $request->route()->getName() . ' Permission(s) required: ' . implode(', ', $permissions)], 403)
+            : back()->withInput()->withMessage('You are not authorized to access the specified feature. Route: ' . $request->route()->getName() . ' Permission(s) required: ' . implode(', ', $permissions));
     }
 }
